@@ -1,3 +1,14 @@
+// Portfolio navigation. Legacy code below stays available to existing pages.
+if (document.body.classList.contains('portfolio')) {
+ document.body.classList.add('p-js');
+ const toggle = document.querySelector('.p-menu');
+ const nav = document.querySelector('#p-links');
+ function closeMenu() { nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded','false'); }
+ toggle.addEventListener('click', () => { const open = nav.classList.toggle('is-open'); toggle.setAttribute('aria-expanded',String(open)); });
+ nav.querySelectorAll('a').forEach(link => link.addEventListener('click',closeMenu));
+ document.addEventListener('keydown', event => { if(event.key === 'Escape' && nav.classList.contains('is-open')) { closeMenu(); toggle.focus(); } });
+ window.matchMedia('(min-width:901px)').addEventListener('change',closeMenu);
+} else if (document.querySelector('#cs-navigation .cs-toggle')) {
 // EXISTING NAVIGATION CODE - NO CHANGES TO EXISTING CODE
 // add classes for mobile navigation toggling
 var CSbody = document.querySelector("body");
@@ -231,4 +242,5 @@ if (window.matchMedia('(min-width: 64rem)').matches) {
             setActiveLink(nearest.id);
         }
     }
+}
 }
