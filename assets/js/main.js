@@ -9,57 +9,42 @@ if (document.body.classList.contains('portfolio')) {
  document.addEventListener('keydown', event => { if(event.key === 'Escape' && nav.classList.contains('is-open')) { closeMenu(); toggle.focus(); } });
  window.matchMedia('(min-width:901px)').addEventListener('change',closeMenu);
 } else if (document.querySelector('#cs-navigation .cs-toggle')) {
-// EXISTING NAVIGATION CODE - NO CHANGES TO EXISTING CODE
-// add classes for mobile navigation toggling
-var CSbody = document.querySelector("body");
-const CSnavbarMenu = document.querySelector("#cs-navigation");
-const CShamburgerMenu = document.querySelector("#cs-navigation .cs-toggle");
+// SHARED NAVIGATION | One section link; hover/focus reveals its page links.
+(() => {
+ const nav = document.querySelector('#cs-navigation');
+ const toggle = nav.querySelector('.cs-toggle');
+ const list = nav.querySelector('#cs-expanded');
+ const item = nav.querySelector('.nav-case-item');
+ const setOpen = open => {
+  nav.classList.toggle('cs-active', open);
+  toggle.classList.toggle('cs-active', open);
+  document.body.classList.toggle('cs-open', open);
+  toggle.setAttribute('aria-expanded', String(open));
+  list.setAttribute('aria-expanded', String(open));
 
-CShamburgerMenu.addEventListener('click', function() {
-    CShamburgerMenu.classList.toggle("cs-active");
-    CSnavbarMenu.classList.toggle("cs-active");
-    CSbody.classList.toggle("cs-open");
-    // run the function to check the aria-expanded value
-    ariaExpanded();
-});
 
-// checks the value of aria expanded on the cs-ul and changes it accordingly whether it is expanded or not 
-function ariaExpanded() {
-    const csUL = document.querySelector('#cs-expanded');
-    const csExpanded = csUL.getAttribute('aria-expanded');
-
-    if (csExpanded === 'false') {
-        csUL.setAttribute('aria-expanded', 'true');
-    } else {
-        csUL.setAttribute('aria-expanded', 'false');
-    }
-}
-
-// This script adds a class to the body after scrolling 100px
-// and we used these body.scroll styles to create some on scroll 
-// animations with the navbar
-
-document.addEventListener('scroll', (e) => { 
-    const scroll = document.documentElement.scrollTop;
-    if(scroll >= 100){
-document.querySelector('body').classList.add('scroll')
-    } else {
-    document.querySelector('body').classList.remove('scroll')
-    }
-});
-
-// mobile nav toggle code
-const dropDowns = Array.from(document.querySelectorAll('#cs-navigation .cs-dropdown'));
-    for (const item of dropDowns) {
-        const onClick = () => {
-        item.classList.toggle('cs-active')
-    }
-    item.addEventListener('click', onClick)
-    }
+ };
+ toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+ nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+ item?.addEventListener('pointerenter', () => item.classList.remove('nav-dismissed'));
+ item?.addEventListener('pointerleave', () => item.classList.remove('nav-dismissed'));
+ item?.addEventListener('focusin', () => item.classList.remove('nav-dismissed'));
+ document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  if(item && item.contains(document.activeElement) && !item.classList.contains('nav-dismissed')) {
+   item.querySelector('.cs-li-link').focus();
+   item.classList.add('nav-dismissed');
+  } else if(toggle.getAttribute('aria-expanded') === 'true') { setOpen(false); toggle.focus(); }
+ });
+ window.matchMedia('(min-width:64rem)').addEventListener('change', () => setOpen(false));
+ const onScroll = () => document.body.classList.toggle('scroll', window.scrollY >= 100);
+ window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+})();
 
 // Scroll to Top Button with Smooth Animation
 const scrollToTopButton = document.getElementById('scrollToTop');
 
+if (scrollToTopButton) {
 // Listen for the scroll event
 window.addEventListener('scroll', () => {
     if (window.scrollY > 300) {
@@ -74,12 +59,14 @@ scrollToTopButton.addEventListener('click', (e) => {
     e.preventDefault();
     window.scrollTo({
         top: 0,
-        behavior: 'smooth'
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
     });
 });
 
-// VALIDATION CHANGE: Contact Form Real-time Feedback Validation for Allan Blackett
-document.querySelector("#cs-form-983").addEventListener("submit", function (event) {
+}
+
+// CONTACT FORM | Only attaches when the form exists
+document.querySelector("#cs-form-983")?.addEventListener("submit", function (event) {
     const requiredFields = document.querySelectorAll("#cs-form-983 [required]");
     let isValid = true;
 
@@ -97,47 +84,6 @@ document.querySelector("#cs-form-983").addEventListener("submit", function (even
     if (!isValid) {
         alert("Please fill out all required fields.");
         event.preventDefault(); // Prevent form submission
-    }
-});
-
-// VALIDATION CHANGE: Phone number formatting for Allan Blackett
-document.getElementById("phone-983").addEventListener("input", function (e) {
-    // Automatically format input while typing
-    let input = e.target.value.replace(/\D/g, ""); // Remove non-digit characters
-    let formatted = "";
-
-    if (input.startsWith("1")) {
-        formatted = "+" + input[0]; // Add '+' for international format
-        input = input.slice(1);
-    }
-
-    if (input.length > 0) {
-        formatted += "(" + input.substring(0, 3);
-    }
-    if (input.length >= 4) {
-        formatted += ") " + input.substring(3, 6);
-    }
-    if (input.length >= 7) {
-        formatted += "-" + input.substring(6, 10);
-    }
-
-    e.target.value = formatted;
-});
-
-// VALIDATION CHANGE: Phone number validation for Allan Blackett
-document.getElementById("phone-983").addEventListener("blur", function (e) {
-    const phoneRegex = /^(\+1\s?)?(\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}$/;
-    const phoneInput = e.target.value;
-
-    if (phoneInput.trim() && !phoneRegex.test(phoneInput)) {
-        alert(
-            "Please enter a valid phone number format (e.g., +1 (206) 987-6543, 555-555-5555)."
-        );
-        e.target.style.border = "2px solid red"; // Highlight invalid field
-        e.target.classList.add("error");
-    } else {
-        e.target.style.border = ""; // Reset border if valid
-        e.target.classList.remove("error");
     }
 });
 
@@ -181,7 +127,7 @@ if (window.matchMedia('(min-width: 64rem)').matches) {
             const isActive = a.getAttribute('href').slice(1) === id;
             a.classList.toggle(ACTIVE_LINK, isActive);
             if (isActive) {
-                a.setAttribute('aria-current', 'page');
+                a.setAttribute('aria-current', 'location');
             } else {
                 a.removeAttribute('aria-current');
             }
